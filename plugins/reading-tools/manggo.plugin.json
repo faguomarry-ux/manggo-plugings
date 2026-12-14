@@ -2,7 +2,8 @@
   "manifestVersion": 1,
   "id": "com.manggo.reading-tools",
   "name": "划词阅读工具",
-  "version": "1.0.0",
+  "icon": "icon.png",
+  "version": "1.0.2",
   "description": "网页快译、自定义查词、PDF 断行修复和摘录模板。",
   "author": "faguomarry-ux",
   "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/reading-tools",
@@ -75,7 +76,7 @@
           ]
         }
       ],
-      "iconName": "translate",
+      "iconName": "language",
       "precheck": "hasText",
       "enabledByDefault": true
     },

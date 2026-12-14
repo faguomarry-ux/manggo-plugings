@@ -8,6 +8,9 @@ async function withBook({ config, manggo }, work) {
       id INTEGER PRIMARY KEY, book TEXT NOT NULL, source TEXT NOT NULL, target TEXT NOT NULL,
       word TEXT NOT NULL, translation TEXT NOT NULL, saved INTEGER NOT NULL,
       UNIQUE(book, source, target, word))`);
+    // Existing books gain the indexes on first use without rewriting any cards.
+    await db.execute("CREATE INDEX IF NOT EXISTS cards_lookup ON cards(book,word COLLATE NOCASE,saved DESC,id DESC)");
+    await db.execute("CREATE INDEX IF NOT EXISTS cards_recent ON cards(book,saved DESC,id DESC)");
     return await work(db, book);
   } finally {
     await db.close();
@@ -32,9 +35,11 @@ export async function save(request, options) {
 // Look up across languages and label each match so automatic detection never hides a card.
 export async function recall(text, _from, _to, options) {
   return withBook(options, async (db, book) => {
-    const collation = options.config.ignoreCase ? "NOCASE" : "BINARY";
+    const word = text.trim();
+    const exact = options.config.ignoreCase ? "" : " AND word=? COLLATE BINARY";
     const rows = await db.query(`SELECT source,target,translation FROM cards
-      WHERE book=? AND word=? COLLATE ${collation} ORDER BY saved DESC,id DESC LIMIT 20`, [book, text.trim()]);
+      WHERE book=? AND word=? COLLATE NOCASE${exact} ORDER BY saved DESC,id DESC LIMIT 20`,
+      exact ? [book, word, word] : [book, word]);
     if (!rows.length) throw new options.manggo.ServiceError("notFound", "「" + book + "」中尚未收藏此词。");
     return { kind: "dictionary", dictionary: {
       word: text.trim(), tags: [book],

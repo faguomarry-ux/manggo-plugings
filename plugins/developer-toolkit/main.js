@@ -36,14 +36,38 @@ function base64Decode(value) {
 /** Show all actions only when there is a usable selection. */
 export function isNonEmpty(selectedText) { return cleanText(selectedText).length > 0; }
 
-/** Replace the selection with pretty-printed JSON. */
+// Validate syntax but retain the original tokens (including duplicate keys and numeric literals).
+function renderJson(text, pretty) {
+  try { JSON.parse(text); }
+  catch { fail("选中的内容不是有效 JSON。"); }
+  const tokens = text.match(/"(?:\\.|[^"\\])*"|[^\s"{}\[\],:]+|[{}\[\],:]/g);
+  if (!pretty) return tokens.join("");
+  const output = [];
+  let depth = 0;
+  function newline() {
+    output.push("\n", "  ".repeat(depth));
+  }
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === "}" || token === "]") {
+      depth--;
+      if (tokens[i-1] !== "{" && tokens[i-1] !== "[") newline();
+    }
+    output.push(token);
+    if (token === "{" || token === "[") {
+      if (++depth > 512) fail("JSON 嵌套过深，请缩小选区。");
+      if (tokens[i+1] !== "}" && tokens[i+1] !== "]") newline();
+    } else if (token === ",") newline();
+    else if (token === ":") output.push(" ");
+  }
+  return output.join("");
+}
+
 export function formatJson(selectedText, { manggo }) {
-  try { replace(JSON.stringify(JSON.parse(selectedText), null, 2), manggo); }
-  catch (_error) { fail("无法格式化：选中的内容不是有效 JSON。"); }
+  replace(renderJson(selectedText, true), manggo);
 }
 export function minifyJson(selectedText, { manggo }) {
-  try { replace(JSON.stringify(JSON.parse(selectedText)), manggo); }
-  catch (_error) { fail("无法压缩：选中的内容不是有效 JSON。"); }
+  replace(renderJson(selectedText, false), manggo);
 }
 export function toCamelCase(selectedText, { manggo }) {
   const parts = words(selectedText); if (!parts.length || /[^\x00-\x7f]/.test(selectedText)) fail("请选择英文标识符，支持数字和分隔符。");
@@ -62,8 +86,10 @@ export function copyBase64(selectedText, { manggo }) { copy(base64Encode(selecte
 export function decodeBase64(selectedText, { manggo }) { replace(base64Decode(selectedText), manggo); }
 export function copyUrlEncoded(selectedText, { manggo }) { copy(encodeURIComponent(selectedText), manggo); }
 export function decodeUrl(selectedText, { manggo }) {
-  try { replace(decodeURIComponent(selectedText), manggo); }
+  let decoded;
+  try { decoded = decodeURIComponent(selectedText); }
   catch (_error) { fail("选中的内容不是有效的 URL 编码文本。"); }
+  replace(decoded, manggo);
 }
 export function searchGitHub(selectedText, { manggo }) {
   manggo.openWithDefaultBrowser(`https://github.com/search?q=${encodeURIComponent(cleanText(selectedText))}`);

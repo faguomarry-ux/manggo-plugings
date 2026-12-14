@@ -65,3 +65,10 @@ test("区分查询未命中、配置错误和数据库缺失",async t=>{
   o.manggo.sqlite.open=async()=>{throw Error("db missing")};
   await assert.rejects(validate(o),{type:"api"});
 });
+
+test("公式内的变量不参与术语提取，跨公式匹配短语", async t => {
+  const {read,first} = setup(t);
+  assert.equal(await first("vector $$M$$ field"), "向量场");
+  const card = await read("A manifold with $$field + tensor$$.");
+  assert(!card.meanings.some(m => /field|tensor/.test(m.translations[0])));
+});

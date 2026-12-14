@@ -79,3 +79,14 @@ test("本地服务失败时不回退远端",async () => {
   await assert.rejects(plugin.recognizeLocal(image,"auto",o),{type:"network"});
   assert.deepEqual(calls,["http://127.0.0.1:18764/formula"]);
 });
+
+if (process.env.MANGGO_TEST_LOCAL_OCR === "1") {
+  test("通过本地 OCR 模型识别安装包中的积分", async () => {
+    const o = options("formula-local", fetch);
+    o.config.latexStyle = "raw";
+    const result = await plugin.recognizeLocal(image,"auto",o);
+    assert.match(result, /\\int_\{?0\}?\^\{?1\}?/);
+    assert.match(result, /x\^\{?2\}?/);
+    assert.match(result, /\\frac\{1\}\{3\}/);
+  });
+}

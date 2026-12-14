@@ -32,7 +32,8 @@ for (const dir of readdirSync("plugins", {withFileTypes:true})) {
     if (service.validate) assert.equal(typeof plugin[service.validate], "function");
   }
   const file = slug + ".mplugin";
-  const files = ["manggo.plugin.json", "main.js", "README.md"];
+  assert.equal(manifest.icon, "icon.png");
+  const files = ["manggo.plugin.json", "main.js", "README.md", manifest.icon];
   if (slug === "math-ecdict") {
     await packageDictionary(resolve(stage,file));
     files.push("LICENSE.plugin","LICENSE.ecdict");

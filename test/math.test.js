@@ -105,3 +105,11 @@ test("使用预处理前原文，不发送公式内容，校验遗漏、重复�
   reason = "length";
   await assert.rejects(run(),{type:"api"});
 });
+
+test("同一段落单复数去重并识别等价类、泛函和理想的复数", async () => {
+  const o = setup();
+  const hits = await matchTerms("vector fields and a vector field", o);
+  assert.equal(hits.rows.filter(r => r.target === "向量场").length, 1);
+  for (const term of ["equivalence classes", "linear functionals", "ideals"])
+    assert((await matchTerms(term, o)).exact, term);
+});

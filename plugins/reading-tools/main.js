@@ -30,6 +30,8 @@ export function validateLookup({ config, manggo }) {
 
 export function lookup(text, options) {
   validateLookup(options);
+  if (!shortText(text, options))
+    throw new options.manggo.ServiceError("validation", "请选中不超过 " + options.config.limit + " 个字符的词语。");
   open(text, options.config.url.trim(), options.manggo);
 }
 
@@ -41,7 +43,10 @@ function deliver(value, { config, manggo }) {
 export function repair(text, options) {
   const { join, paragraphs } = options.config;
   let value = text.trim().replace(/\r\n?/g, "\n").replace(/[ \t]*\n[ \t]*/g, "\n");
-  if (join) value = value.replace(/([a-zA-Z])[-\u00ad]\n(?=[a-z])/g, "$1");
+  value = value.replace(/\u00ad\n(?=[a-z])/gi, "");
+  if (join) value = value.replace(/([a-zA-Z]+)-\n(?=[a-z])/g, (_, word) =>
+    /^(well|self|non|semi|finite|infinite|first|second|high|low|real|time|one|two|multi)$/i.test(word)
+      ? word + "-" : word);
   value = value.replace(/\n+/g, (breaks, index, input) => {
     if (paragraphs && breaks.length > 1) return "\n\n";
     const left = input[index - 1], right = input[index + breaks.length];

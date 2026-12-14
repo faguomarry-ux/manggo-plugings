@@ -10,9 +10,12 @@ function clean(text) {
     .replace(/^[“"'‘(【\[]+|[”"'’),;:!?，。；：！？】\]]+$/g,"").replace(/([^.\s]{2,})\.$/,"$1").trim();
 }
 
-function mathQuery(text) {
-  return text.replace(/\$[^$]*\$|\\\([^]*?\\\)|\\\[[^]*?\\\]/g, " ")
-    .replace(/\b([a-z]+)'s\b/gi, (all, word) => /^(stokes|fatou|fubini|itô)$/i.test(word) ? all : word);
+function stripFormulas(text) {
+  return text.replace(/\$\$[^]*?\$\$|\$[^$]*\$|\\\([^]*?\\\)|\\\[[^]*?\\\]/g, " ");
+}
+
+function stripPossessives(text) {
+  return text.replace(/\b([a-z]+)'s\b/gi, (all, word) => /^(stokes|fatou|fubini|itô)$/i.test(word) ? all : word);
 }
 
 async function lookup(word, { manggo }) {
@@ -77,9 +80,12 @@ export async function translate(text, _from, _to, options) {
     card.meanings = reverse(word, data, config);
   } else {
     const glossary = options.glossary?.getTerms() || [];
-    let hits = await matchTerms(word, options, glossary, data);
-    const normalized = mathQuery(word);
-    if (!hits.exact && normalized !== word) hits = await matchTerms(normalized, options, glossary, data);
+    const prose = stripFormulas(word);
+    let hits = await matchTerms(prose, options, glossary, data);
+    if (!hits.exact && prose.includes("'s")) {
+      const normalized = stripPossessives(prose);
+      if (normalized !== prose) hits = await matchTerms(normalized, options, glossary, data);
+    }
     for (const {source,target,subject} of hits.rows) {
       card.meanings.push({translations:[hits.exact ? target : source + " → " + target],tags:[subject]});
     }

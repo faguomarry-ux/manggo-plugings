@@ -92,7 +92,7 @@ Windows 可按[本地服务说明](local-ocr/)使用 Python 3.12 启动。保持
 
 ## Developer Toolkit
 
-提供 11 个划词动作。格式化或压缩 JSON，将英文标识符转换为 `camelCase`、`snake_case` 或 `kebab-case`，进行 UTF-8 Base64 和 URL 编解码，或在 GitHub、MDN 搜索选区。编码结果复制到剪贴板，解码、JSON 和命名转换会尝试替换选区。
+提供 11 个划词动作。格式化或压缩 JSON（保留长整数和重复键），将英文标识符转换为 `camelCase`、`snake_case` 或 `kebab-case`，进行 UTF-8 Base64 和 URL 编解码，或在 GitHub、MDN 搜索选区。编码结果复制到剪贴板，解码、JSON 和命名转换会尝试替换选区。
 
 <a id="faq"></a>
 ## 常见问题
@@ -109,8 +109,11 @@ Windows 可按[本地服务说明](local-ocr/)使用 Python 3.12 启动。保持
 
 ```bash
 npm test
-npm run build -- v1.2.0
+npm run build -- v1.3.0
+node scripts/verify-packages.mjs
 ```
+
+验证脚本会解压合集，校验独立包与更新清单的 SHA-256，再对解包后的插件运行测试与离线查词。已启动本地公式服务时，使用 `MANGGO_TEST_LOCAL_OCR=1 node scripts/verify-packages.mjs` 额外测试真实积分识别。
 
 [打包脚本](scripts/build.mjs)按清单验证入口，生成安装包、更新清单和 ZIP。新增资源时同步更新打包列表。发布时保留插件 ID，递增变更插件的版本，推送主分支与新的合集版本标签。`v*.*.*` 标签会触发[发布工作流](.github/workflows/release.yml)。
 

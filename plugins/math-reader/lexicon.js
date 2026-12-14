@@ -14,7 +14,8 @@ function forms(s) {
   if (last === "derivative") return [s + "s"];
   if (/matrix$/.test(s)) return [s.slice(0,-1) + "ces"];
   if (/basis$/.test(s)) return [s.slice(0,-2) + "es"];
-  if (/process$/.test(s)) return [s + "es"];
+  if (last === "ideal" || last === "functional") return [s + "s"];
+  if (last === "process" || last === "class") return [s + "es"];
   if (/[^a-z]$/.test(s) || /(?:ly|ed|s|ous|able|ible|ive|ary|ful|[aeiou]al)$/.test(s)) return [];
   if (/[^aeiou]y$/.test(s)) return [s.slice(0,-1) + "ies"];
   return [s + "s"];
@@ -26,11 +27,12 @@ export async function matchTerms(text, options, hostTerms = [], data) {
   function add(source, target, subject, priority) {
     const normalized = key(source);
     if (!normalized || !target?.trim()) return;
+    const hit = { source, target, subject, priority };
     for (const variant of [normalized, ...forms(normalized)]) {
       const rows = index.get(variant) || [];
       if (rows.length && rows[0].priority > priority) continue;
       if (!rows.length || priority > rows[0].priority || priority >= 2) rows.length = 0;
-      rows.push({ source, target, subject, priority });
+      rows.push(hit);
       index.set(variant, rows);
     }
   }

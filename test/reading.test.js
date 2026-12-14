@@ -105,6 +105,9 @@ test("SQLite 收藏去重、更新、分组隔离、回查和复制", async t =>
   o.config.overwrite = true;
   await cards.save(request, o);
   assert.equal(await read(), "这是");
+  o.config.ignoreCase = false;
+  await assert.rejects(read(), { type:"notFound" });
+  assert.equal((await cards.recall(request.sourceText,"auto","zh",o)).dictionary.meanings[0].translations[0],"这是");
   Object.assign(o.config, options("local-wordbook", "export").config);
   await cards.exportCards("ignored", o);
   assert.deepEqual(o.results, ["It's\t这是"]);
@@ -112,4 +115,56 @@ test("SQLite 收藏去重、更新、分组隔离、回查和复制", async t =>
   await assert.rejects(read(), { type:"notFound" });
   o.config.count = -1;
   await assert.rejects(cards.exportCards("", o), { type:"validation" });
+});
+
+test("拒绝截断和被过滤的流式与普通译文", async () => {
+  for (const stream of [true, false]) for (const finish_reason of ["length","content_filter"]) {
+    const o = options("smart-translate","translate");
+    Object.assign(o.config,{stream,apiKey:"test"});
+    const part = {content:"残缺译文"};
+    const data = {choices:[{message:part,delta:part,finish_reason}]};
+    o.utils = {fetch:async () => stream ? new Response("data: "+JSON.stringify(data)+"\n\ndata: [DONE]\n\n",
+      {headers:{"Content-Type":"text/event-stream"}}) : Response.json(data)};
+    await assert.rejects(ai.translate("cat","en","zh",o),{type:"api"});
+    assert.deepEqual(o.results, []);
+  }
+});
+test("查词入口同样限制长度，不发送空白或超限选区", () => {
+  const o = options("reading-tools","lookup");
+  o.config.limit = 2;
+  for (const text of ["   ","🙂🙂🙂"]) assert.throws(() => tools.lookup(text,o),{type:"validation"});
+  tools.lookup("🙂🙂",o);
+  assert.equal(o.results.length,1);
+});
+test("合并 PDF 时保留常见复合词和段落，清理软连字符", () => {
+  const o = options("reading-tools","pdf");
+  tools.repair("well-\nknown finite-\ndimensional inter-\nnational\n\ngeo\u00ad\nmetry",o);
+  assert.equal(o.results[0],"well-known finite-dimensional international\n\ngeometry");
+});
+
+test("术语匹配跳过英文单词内部的片段，保留中文、标点与完整单词", async () => {
+  const o = options("smart-translate","translate");
+  Object.assign(o.config,{apiKey:"test",stream:false,terms:true});
+  o.glossary.getTerms = () => ["cat","dog","几何","C++"].map(source => ({source,target:source+"译"}));
+  let prompt;
+  o.utils = {fetch:async (_,init)=>{
+    prompt = JSON.parse(init.body).messages[0].content;
+    return Response.json({choices:[{message:{content:"OK"}}]});
+  }};
+  await ai.translate("category dog_name DOG，微分几何 C++","auto","zh",o);
+  assert.doesNotMatch(prompt,/cat译/);
+  for (const s of ["dog译","几何译","C++译"]) assert(prompt.includes(s));
+});
+test("SSE 中途断流不能返回成功，取消时保留原异常", async () => {
+  const o = options("smart-translate","translate");
+  Object.assign(o.config,{apiKey:"test",stream:true});
+  o.utils = {fetch:async () => new Response('data: {"choices":[{"delta":{"content":"半句"}}]}\n\n',
+    {headers:{"content-type":"Text/Event-Stream; charset=utf-8"}})};
+  await assert.rejects(ai.translate("word","en","zh",o),/中断/);
+  assert.equal(o.results.length,1);
+  const controller = new AbortController();
+  controller.abort();
+  o.signal = controller.signal;
+  o.utils.fetch = async () => { throw o.signal.reason; };
+  await assert.rejects(ai.validate(o),e => e === o.signal.reason);
 });

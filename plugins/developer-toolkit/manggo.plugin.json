@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "com.manggo.developer-toolkit",
+  "name": "Developer Toolkit",
+  "version": "1.0.0",
+  "description": "Cross-platform developer text tools for Manggo selection actions: JSON, case conversion, encoding and documentation search.",
+  "author": "faguomarry-ux",
+  "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/developer-toolkit",
+  "updateUrl": "https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/developer-toolkit.updates.json",
+  "requires": {
+    "platforms": ["darwin", "windows", "linux"]
+  },
+  "runtime": {
+    "kind": "moejs",
+    "api": "manggo.plugin.v1",
+    "main": "main.js"
+  },
+  "services": [
+    { "id": "format-json", "kind": "action", "displayName": "格式化 JSON", "iconName": "data_object", "entry": "formatJson", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "minify-json", "kind": "action", "displayName": "压缩 JSON", "iconName": "compress", "entry": "minifyJson", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "camel-case", "kind": "action", "displayName": "转 camelCase", "iconName": "text_fields", "entry": "toCamelCase", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "snake-case", "kind": "action", "displayName": "转 snake_case", "iconName": "text_fields", "entry": "toSnakeCase", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "kebab-case", "kind": "action", "displayName": "转 kebab-case", "iconName": "text_fields", "entry": "toKebabCase", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "base64-encode", "kind": "action", "displayName": "复制 Base64", "iconName": "content_copy", "entry": "copyBase64", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "base64-decode", "kind": "action", "displayName": "解码 Base64", "iconName": "content_paste", "entry": "decodeBase64", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "url-encode", "kind": "action", "displayName": "复制 URL 编码", "iconName": "link", "entry": "copyUrlEncoded", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "url-decode", "kind": "action", "displayName": "解码 URL", "iconName": "link_off", "entry": "decodeUrl", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "search-github", "kind": "action", "displayName": "在 GitHub 搜索", "iconName": "code", "entry": "searchGitHub", "precheck": "isNonEmpty", "enabledByDefault": true },
+    { "id": "search-mdn", "kind": "action", "displayName": "搜索 MDN 文档", "iconName": "menu_book", "entry": "searchMdn", "precheck": "isNonEmpty", "enabledByDefault": true }
+  ]
+}

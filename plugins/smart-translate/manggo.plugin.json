@@ -3,7 +3,7 @@
   "id": "com.manggo.smart-translate",
   "name": "随心译",
   "icon": "icon.png",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "自定义模型、翻译风格和术语，支持双语对照、句子精读与写作润色。",
   "author": "faguomarry-ux",
   "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/smart-translate",
@@ -34,8 +34,33 @@
       "kind": "translation",
       "config": [
         {
+          "key": "apiFormat",
+          "label": "API 格式",
+          "default": "chat",
+          "control": "select",
+          "description": "DeepSeek 选第一项，地址填 https://api.deepseek.com/chat/completions，模型填 deepseek-flash。",
+          "options": [
+            {
+              "value": "chat",
+              "label": "Chat Completions（DeepSeek / OpenAI 兼容）"
+            },
+            {
+              "value": "responses",
+              "label": "OpenAI Responses"
+            },
+            {
+              "value": "anthropic",
+              "label": "Anthropic Messages"
+            },
+            {
+              "value": "ollama",
+              "label": "Ollama 原生 Chat"
+            }
+          ]
+        },
+        {
           "key": "endpoint",
-          "label": "Chat Completions 完整地址",
+          "label": "API 完整地址",
           "default": "https://api.openai.com/v1/chat/completions",
           "control": "text",
           "required": true,
@@ -126,7 +151,7 @@
         },
         {
           "key": "stream",
-          "label": "流式显示",
+          "label": "流式显示（仅 Chat Completions）",
           "default": true,
           "control": "boolean",
           "description": "服务不支持 SSE 时请关闭。"

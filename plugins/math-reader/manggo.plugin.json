@@ -3,7 +3,7 @@
   "id": "com.manggo.math-reader",
   "name": "数学文献助手",
   "icon": "icon.png",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "description": "截图转 LaTeX、本地单公式识别、图文混排 OCR、保公式英译中与数学分科词典。",
   "author": "faguomarry-ux",
   "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/math-reader",
@@ -48,8 +48,33 @@
       "kind": "translation",
       "config": [
         {
+          "key": "apiFormat",
+          "label": "API 格式",
+          "default": "chat",
+          "control": "select",
+          "description": "DeepSeek 选第一项，地址填 https://api.deepseek.com/chat/completions，模型填 deepseek-flash。",
+          "options": [
+            {
+              "value": "chat",
+              "label": "Chat Completions（DeepSeek / OpenAI 兼容）"
+            },
+            {
+              "value": "responses",
+              "label": "OpenAI Responses"
+            },
+            {
+              "value": "anthropic",
+              "label": "Anthropic Messages"
+            },
+            {
+              "value": "ollama",
+              "label": "Ollama 原生 Chat"
+            }
+          ]
+        },
+        {
           "key": "endpoint",
-          "label": "Chat Completions 完整地址",
+          "label": "API 完整地址",
           "default": "https://api.openai.com/v1/chat/completions",
           "control": "text",
           "required": true,
@@ -202,8 +227,33 @@
       ],
       "config": [
         {
+          "key": "apiFormat",
+          "label": "API 格式",
+          "default": "chat",
+          "control": "select",
+          "description": "DeepSeek 选第一项，地址填 https://api.deepseek.com/chat/completions，模型填 deepseek-flash。",
+          "options": [
+            {
+              "value": "chat",
+              "label": "Chat Completions（DeepSeek / OpenAI 兼容）"
+            },
+            {
+              "value": "responses",
+              "label": "OpenAI Responses"
+            },
+            {
+              "value": "anthropic",
+              "label": "Anthropic Messages"
+            },
+            {
+              "value": "ollama",
+              "label": "Ollama 原生 Chat"
+            }
+          ]
+        },
+        {
           "key": "endpoint",
-          "label": "Chat Completions 完整地址",
+          "label": "API 完整地址",
           "default": "https://api.openai.com/v1/chat/completions",
           "control": "text",
           "required": true,

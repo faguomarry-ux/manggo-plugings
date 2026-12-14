@@ -1,13 +1,11 @@
-## Manggo 插件集 v1.3.0
+## Manggo 插件集 v1.4.0
 
-[下载全套插件及本地 OCR 工具](https://github.com/faguomarry-ux/manggo-plugings/releases/download/v1.3.0/manggo-plugins.zip) · [安装与使用指南](https://github.com/faguomarry-ux/manggo-plugings/blob/v1.3.0/README.md)
+[DeepSeek 配置教程与其他 API 参数表](https://github.com/faguomarry-ux/manggo-plugings/blob/v1.4.0/README.md#api) · [下载随心译](https://github.com/faguomarry-ux/manggo-plugings/releases/download/v1.4.0/smart-translate.mplugin) · [下载数学文献助手](https://github.com/faguomarry-ux/manggo-plugings/releases/download/v1.4.0/math-reader.mplugin)
 
-六个插件均配有独立图标。划词栏中，三种命名转换、Base64 编解码和网页快译使用不同的符号。
+**随心译 1.1.0** 和 **数学文献助手 1.2.0** 新增 API 格式选择，覆盖划词翻译、保公式英译中和截图 OCR。其他四款插件版本不变。
 
-- **Developer Toolkit 1.0.2**　格式化和压缩 JSON 时保留长整数、重复键、指数、转义与键顺序。替换选区失败时保留主程序的错误信息。
-- **随心译 1.0.2**　流式与普通请求都能报告模型截断和内容过滤。英文术语按完整单词匹配，避免在 category 中误匹配 cat。
-- **划词阅读工具 1.0.2**　修复 PDF 断行时保留 well-known、finite-dimensional 等常见复合词。查词时再次核对选区长度。
-- **随身词本 1.0.2**　为分组回查和最近收藏增加索引。首次使用时自动建立，已有收藏无需迁移。
-- **数学文献助手 1.1.3** 与 **ECDICT 数学专业版 1.0.2**　合并同一术语的单复数命中，补充 equivalence classes、linear functionals 和 ideals 的匹配。ECDICT 提取段落术语时跳过双美元符包围的公式。
+- DeepSeek 选 Chat Completions，填 `https://api.deepseek.com/chat/completions` 和模型 `deepseek-flash`，再填自己的 API Key。该模型支持图片，`deepseek-v4-pro` 仅用于文字。DeepSeek 官方 Chat 接口默认关闭思考模式。
+- 新增 OpenAI Responses、Anthropic Messages 和 Ollama 原生 Chat。Google Gemini 和阿里云百炼可通过 Chat Completions 兼容地址接入。
+- 旧配置默认沿用 Chat Completions。随心译的该格式可流式显示，其他格式一次返回完整结果。更换服务前请先清空原密钥。
 
-在「插件管理」中检查更新，或下载对应的 .mplugin 覆盖安装。无需卸载旧版。离线词典约 217 MiB，需要 Manggo 1.3.7 或以上版本及至少 1 GB 安装空间。
+在「插件管理」检查更新，或覆盖安装以上两个插件。各服务需分别配置。云端接口通过模拟响应测试，未调用付费模型。点击测试连接可能产生费用。

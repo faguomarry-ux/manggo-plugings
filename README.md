@@ -4,6 +4,8 @@
 
 **[下载全套插件与本地 OCR 工具](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/manggo-plugins.zip)** · [最新发布说明](https://github.com/faguomarry-ux/manggo-plugings/releases/latest) · [安装与更新](#install) · [离线数学词典](#ecdict) · [截图转 LaTeX](#ocr) · [常见问题](#faq)
 
+[DeepSeek 接入教程与其他 API 格式](#api) · [安装与更新](#install)
+
 ## 快速下载
 
 点击插件名查看配置说明，点击右侧链接直接下载最新版。
@@ -26,6 +28,54 @@
 3. 翻译、OCR 和单词本服务需分别添加。文本操作在「划词助手」中启用、排序或编辑。
 4. 更新时打开「插件管理」，点击「可更新」查看并确认。旧版若没有更新地址，可下载同名插件覆盖安装。`.updates.json` 供 Manggo 检查版本和 SHA-256，无需手动安装。独立的本地 OCR 工具需另行更新。
 
+<a id="api"></a>
+## 接入 AI 翻译与截图 OCR
+
+### 用 DeepSeek 跑通第一次翻译
+
+1. 到 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys)创建 API Key，确认账号有可用额度。密钥只填在 Manggo 的密码框里，无需改源码或配置环境变量。
+2. 打开「设置 → 服务设置」，按下表添加需要的服务。三个入口分别保存地址、模型和密钥。只做普通划词翻译时，添加第一项即可。
+
+| 需求 | 设置位置 | 添加的服务 |
+| --- | --- | --- |
+| 划词翻译、精读或润色 | 翻译服务 | 随心译 · AI 翻译与精读 |
+| 翻译英文数学论文，保留公式 | 翻译服务 | 数学文献 · 保公式英译中 |
+| 识别截图中的文字和公式 | OCR 服务 | 数学截图 · 图文与 LaTeX |
+
+3. 填写以下参数。若已有旧版服务，请先清空旧密钥，再切换地址。
+
+| 配置项 | 推荐填写 |
+| --- | --- |
+| API 格式 | Chat Completions（DeepSeek / OpenAI 兼容） |
+| API 完整地址 | `https://api.deepseek.com/chat/completions` |
+| 模型名称 | `deepseek-flash` |
+| API Key | 粘贴 DeepSeek 密钥本身，不加引号或 `Bearer` |
+| 流式显示 | 随心译可开启，首次排错时可关闭 |
+
+4. 点击「测试连接」，通过后保存、启用。翻译测试发送短文本，视觉 OCR 测试发送[积分样图](plugins/math-reader/probe.png)，均可能计费。再选中 `Every compact metric space is complete.` 试译，或用截图 OCR 框选样图，核对积分上下限和结果 1/3。
+
+[DeepSeek 模型说明](https://api-docs.deepseek.com/quick_start/pricing/)中，`deepseek-flash` 同时支持文本和[图片输入](https://api-docs.deepseek.com/guides/vision/)，`deepseek-v4-pro` 仅用于文本。插件对 DeepSeek 官方 Chat 接口默认[关闭思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)，以减少等待。使用截图翻译时，截图发往 OCR 服务，识别结果还会发往翻译服务。只需提取 LaTeX 时使用截图 OCR 即可。
+
+### 其他 API 格式和服务
+
+随心译 1.1.0、数学文献助手 1.2.0 起提供格式选择。旧配置默认为 Chat Completions。若只看到「Chat Completions 完整地址」，旧版也可以直接使用上面的 DeepSeek 完整地址和模型名。其他协议需要更新相应插件。
+
+| 服务及官方说明 | API 格式 | API 完整地址 | 模型示例或选择方法 |
+| --- | --- | --- | --- |
+| [DeepSeek](https://api-docs.deepseek.com/) | Chat Completions | `https://api.deepseek.com/chat/completions` | `deepseek-flash` |
+| [OpenAI](https://developers.openai.com/api/docs/models/gpt-4.1-mini) | Chat Completions | `https://api.openai.com/v1/chat/completions` | `gpt-4.1-mini` |
+| [OpenAI Responses](https://developers.openai.com/api/docs/guides/images-vision) | OpenAI Responses | `https://api.openai.com/v1/responses` | `gpt-4.1-mini` |
+| [Google Gemini 兼容接口](https://ai.google.dev/gemini-api/docs/openai) | Chat Completions | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` | 填 Google AI Studio 中可用的模型 ID |
+| [阿里云百炼 / 通义千问](https://www.alibabacloud.com/help/en/model-studio/what-is-model-studio) | Chat Completions | 在控制台给出的兼容地址 `…/compatible-mode/v1` 后加 `/chat/completions` | 按地域和工作空间选择已开通的模型 |
+| [Anthropic Claude](https://platform.claude.com/docs/en/build-with-claude/vision) | Anthropic Messages | `https://api.anthropic.com/v1/messages` | 使用控制台可用的 Claude 模型 ID 和工作空间密钥 |
+| [Ollama 本地模型](https://docs.ollama.com/capabilities/vision) | Ollama 原生 Chat | `http://127.0.0.1:11434/api/chat` | 填 `ollama list` 中已安装的模型名，如 `gemma4`，默认本地服务可留空密钥 |
+
+- 视觉 OCR 必须使用支持 **图片输入** 的模型，且服务端要接受相应格式的 Base64 PNG。普通文字模型可搭配[本地单公式识别](#ocr)使用。
+- 仅随心译的 Chat Completions 支持 SSE 流式显示。其他格式一次返回完整结果。Anthropic Messages 每次最多请求 4096 个输出 token，长论文请分段。
+- 插件按格式生成鉴权头，Anthropic 使用 `x-api-key`，其他格式使用 `Authorization: Bearer`。不要把密钥拼到 URL 中。远程接口必须使用 HTTPS，HTTP 仅限本机。不会自动换站重试。
+
+**连接失败时**，401/403 请核对密钥归属、权限和模型名，404 请检查是否漏填或重复填写接口路径，429 请检查限流和额度。翻译可用但 OCR 失败时，先用积分样图测试视觉模型，再缩小截图。若返回格式解析失败，请核对格式与地址是否匹配，并关闭流式重试。
+
 <a id="ecdict"></a>
 ## ECDICT 数学专业版
 
@@ -39,7 +89,7 @@
 | 需求 | 在 OCR 服务中选择 | 配置 |
 | --- | --- | --- |
 | 将单个公式粘贴到论文或笔记 | 本地单公式 → LaTeX | 启动本地工具，无需 API Key。首次安装依赖、下载权重需要联网 |
-| 识别含定理、证明和公式的整段截图 | 数学截图 · 图文与 LaTeX | 填写支持图片输入的 Chat Completions 地址、模型和所需密钥，选择「论文段落」 |
+| 识别含定理、证明和公式的整段截图 | 数学截图 · 图文与 LaTeX | 按 [API 教程](#api)配置视觉模型，选择「论文段落」 |
 | 识别后直接翻译英文论文 | 图文模式配合「数学文献 · 保公式英译中」 | 分别配置 OCR 和翻译服务，目标语言选简体中文，使用 Manggo 截图翻译 |
 
 **本地启动**　解压 [local-ocr.zip](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/local-ocr.zip)，在包含 `local-ocr` 文件夹的目录打开终端。Linux 和 macOS 安装 [uv](https://docs.astral.sh/uv/) 后执行以下命令。
@@ -69,7 +119,7 @@ Windows 可按[本地服务说明](local-ocr/)使用 Python 3.12 启动。保持
 
 ## 随心译
 
-在翻译服务中添加「随心译 · AI 翻译与精读」。填写兼容 Chat Completions 的完整地址、模型名和密钥。可使用本地模型，免鉴权的本机接口可留空密钥。
+在翻译服务中添加「随心译 · AI 翻译与精读」。按 [API 教程](#api)选择格式并填写完整地址、模型名和密钥。可使用本地模型，免鉴权的本机接口可留空密钥。
 
 - **四种模式**　只看译文、原文与译文对照、精读、原语言润色。精读可讲解句法、词组和例句，润色保留原语言。
 - **六种风格**　自然流畅、忠实直译、学术论文、技术文档、轻松口语、商务正式。
@@ -109,7 +159,7 @@ Windows 可按[本地服务说明](local-ocr/)使用 Python 3.12 启动。保持
 
 ```bash
 npm test
-npm run build -- v1.3.0
+npm run build -- v1.4.0
 node scripts/verify-packages.mjs
 ```
 

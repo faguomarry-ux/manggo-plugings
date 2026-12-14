@@ -40,6 +40,7 @@ for (const dir of readdirSync("plugins", {withFileTypes:true})) {
   }
   if (slug === "math-reader") files.push("ocr.js", "client.js", "probe.png", "layout.js", "lexicon.js", "terms.txt");
   execFileSync("zip", ["-Xq", stage + "/" + file, ...files], {cwd});
+  if (slug === "smart-translate") execFileSync("zip", ["-Xqj", stage + "/" + file, "plugins/math-reader/client.js"]);
   const sha256 = await checksum(stage + "/" + file);
   const url = base + "download/" + tag + "/" + file;
   const updates = {id, versions: [{version, url, sha256, requires}]};

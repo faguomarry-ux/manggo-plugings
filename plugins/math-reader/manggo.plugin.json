@@ -1,0 +1,369 @@
+{
+  "manifestVersion": 1,
+  "id": "com.manggo.math-reader",
+  "name": "数学文献助手",
+  "version": "1.1.0",
+  "description": "截图转 LaTeX、本地单公式识别、图文混排 OCR、保公式英译中与数学分科词典。",
+  "author": "faguomarry-ux",
+  "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/math-reader",
+  "updateUrl": "https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/math-reader.updates.json",
+  "requires": {
+    "platforms": [
+      "darwin",
+      "windows",
+      "linux"
+    ],
+    "capabilities": [
+      "translation.structured",
+      "translation.glossary",
+      "service.errors",
+      "service.validate",
+      "config.shared"
+    ]
+  },
+  "runtime": {
+    "kind": "moejs",
+    "api": "manggo.plugin.v1",
+    "main": "main.js"
+  },
+  "services": [
+    {
+      "id": "dictionary",
+      "displayName": "数学词典 · 离线英中",
+      "entry": "dictionary",
+      "kind": "translation",
+      "resultType": "dictionary",
+      "language": {
+        "auto": "auto",
+        "en-US": "en",
+        "zh-Hans": "zh"
+      },
+      "validate": "validateTerms"
+    },
+    {
+      "id": "paper",
+      "displayName": "数学文献 · 保公式英译中",
+      "entry": "translate",
+      "kind": "translation",
+      "config": [
+        {
+          "key": "endpoint",
+          "label": "Chat Completions 完整地址",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "control": "text",
+          "required": true,
+          "description": "选区和匹配的术语会发给此地址。仅使用可信服务，切换时请同步更换密钥。"
+        },
+        {
+          "key": "apiKey",
+          "label": "API Key",
+          "default": "",
+          "control": "password",
+          "description": "免鉴权的本地服务可留空。"
+        },
+        {
+          "key": "model",
+          "label": "模型名称",
+          "default": "gpt-4o-mini",
+          "control": "text",
+          "required": true
+        },
+        {
+          "key": "original",
+          "label": "使用预处理前的选区",
+          "control": "boolean",
+          "default": true
+        },
+        {
+          "key": "context",
+          "label": "向模型提供公式原文作上下文",
+          "control": "boolean",
+          "default": false,
+          "description": "默认仅发送占位符、正文和匹配术语。"
+        },
+        {
+          "key": "showTerms",
+          "label": "译文后列出命中术语",
+          "control": "boolean",
+          "default": true
+        },
+        {
+          "key": "parallel",
+          "label": "同时显示整理后的原文",
+          "control": "boolean",
+          "default": false
+        },
+        {
+          "key": "markdown",
+          "label": "使用 Markdown 格式",
+          "control": "boolean",
+          "default": true,
+          "description": "数学公式显示效果取决于宿主渲染能力，关闭后保留纯文本。"
+        },
+        {
+          "key": "instruction",
+          "label": "翻译补充要求",
+          "control": "textarea",
+          "default": "",
+          "placeholder": "例如：首次出现的专业术语附英文原名"
+        }
+      ],
+      "resultType": "structured",
+      "glossary": true,
+      "validate": "validatePaper",
+      "permissions": [
+        "network"
+      ],
+      "language": {
+        "auto": "auto",
+        "en-US": "en",
+        "zh-Hans": "zh"
+      }
+    },
+    {
+      "id": "layout",
+      "displayName": "整理数学排版",
+      "entry": "layout",
+      "kind": "action",
+      "precheck": "hasText",
+      "iconName": "functions",
+      "enabledByDefault": true,
+      "config": [
+        {
+          "key": "replace",
+          "label": "直接替换选区（默认复制）",
+          "control": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "extract",
+      "displayName": "复制数学术语表",
+      "entry": "extract",
+      "kind": "action",
+      "precheck": "hasText",
+      "iconName": "menu_book",
+      "enabledByDefault": false
+    },
+    {
+      "id": "formula-local",
+      "kind": "ocr",
+      "entry": "recognizeLocal",
+      "displayName": "本地单公式 → LaTeX",
+      "validate": "validateLocal",
+      "permissions": [
+        "network"
+      ],
+      "config": [
+        {
+          "key": "latexStyle",
+          "label": "单公式输出格式",
+          "control": "select",
+          "default": "display",
+          "options": [
+            {
+              "value": "display",
+              "label": "独立公式 $$…$$"
+            },
+            {
+              "value": "inline",
+              "label": "行内公式 $…$"
+            },
+            {
+              "value": "bracket",
+              "label": "LaTeX 独立公式 \\[…\\]"
+            },
+            {
+              "value": "raw",
+              "label": "纯源码（用于公式编辑器）"
+            }
+          ],
+          "description": "需先运行 local-ocr/start.sh。仅连接本机 127.0.0.1:18764，不回退到云端。"
+        },
+        {
+          "key": "multiScale",
+          "label": "多尺寸交叉识别",
+          "control": "boolean",
+          "default": true,
+          "description": "最多比较三次识别结果，优先采用两次相同的结果。关闭可加快识别。"
+        }
+      ]
+    },
+    {
+      "id": "paper-ocr",
+      "kind": "ocr",
+      "entry": "recognizeVision",
+      "displayName": "数学截图 · 图文与 LaTeX",
+      "validate": "validateVision",
+      "permissions": [
+        "network"
+      ],
+      "config": [
+        {
+          "key": "endpoint",
+          "label": "Chat Completions 完整地址",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "control": "text",
+          "required": true,
+          "description": "截图会发送到此接口。请使用可信的视觉模型服务，换地址前先清空密钥。"
+        },
+        {
+          "key": "apiKey",
+          "label": "API Key",
+          "default": "",
+          "control": "password",
+          "description": "免鉴权的本地服务可留空。"
+        },
+        {
+          "key": "model",
+          "label": "支持图片输入的模型",
+          "default": "gpt-4o-mini",
+          "control": "text",
+          "required": true
+        },
+        {
+          "key": "ocrMode",
+          "label": "识别范围",
+          "control": "select",
+          "default": "mixed",
+          "options": [
+            {
+              "value": "mixed",
+              "label": "论文段落 · 保留正文与公式"
+            },
+            {
+              "value": "formula",
+              "label": "仅单个公式"
+            }
+          ]
+        },
+        {
+          "key": "latexStyle",
+          "label": "单公式输出格式",
+          "control": "select",
+          "default": "display",
+          "options": [
+            {
+              "value": "display",
+              "label": "独立公式 $$…$$"
+            },
+            {
+              "value": "inline",
+              "label": "行内公式 $…$"
+            },
+            {
+              "value": "bracket",
+              "label": "LaTeX 独立公式 \\[…\\]"
+            },
+            {
+              "value": "raw",
+              "label": "纯源码（用于公式编辑器）"
+            }
+          ]
+        },
+        {
+          "key": "mixedStyle",
+          "label": "段落公式定界符",
+          "control": "select",
+          "default": "dollar",
+          "options": [
+            {
+              "value": "dollar",
+              "label": "Markdown · $…$ 与 $$…$$"
+            },
+            {
+              "value": "tex",
+              "label": "LaTeX · \\(…\\) 与 \\[…\\]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "config": [
+    {
+      "key": "subject",
+      "label": "优先领域",
+      "control": "select",
+      "default": "自动",
+      "options": [
+        {
+          "label": "自动",
+          "value": "自动"
+        },
+        {
+          "label": "逻辑与证明",
+          "value": "逻辑与证明"
+        },
+        {
+          "label": "微分几何",
+          "value": "微分几何"
+        },
+        {
+          "label": "拓扑学",
+          "value": "拓扑学"
+        },
+        {
+          "label": "线性代数",
+          "value": "线性代数"
+        },
+        {
+          "label": "抽象代数",
+          "value": "抽象代数"
+        },
+        {
+          "label": "数学分析",
+          "value": "数学分析"
+        },
+        {
+          "label": "测度与泛函分析",
+          "value": "测度与泛函分析"
+        },
+        {
+          "label": "微分方程",
+          "value": "微分方程"
+        },
+        {
+          "label": "概率与随机过程",
+          "value": "概率与随机过程"
+        },
+        {
+          "label": "优化与计算数学",
+          "value": "优化与计算数学"
+        },
+        {
+          "label": "数论",
+          "value": "数论"
+        }
+      ]
+    },
+    {
+      "key": "custom",
+      "label": "个人术语（优先级最高）",
+      "control": "textarea",
+      "default": "",
+      "placeholder": "manifold=流形\nsection=截面",
+      "description": "每行 英文=中文。自动模式保留跨领域的不同释义。"
+    },
+    {
+      "key": "pdfMath",
+      "label": "保护 PDF 中的常见符号与独立算式",
+      "control": "boolean",
+      "default": true
+    },
+    {
+      "key": "reflow",
+      "label": "合并正文断行，分隔定理、证明和独立公式",
+      "control": "boolean",
+      "default": true
+    },
+    {
+      "key": "dehyphen",
+      "label": "尝试拼接英文断词",
+      "control": "boolean",
+      "default": false,
+      "description": "可能误合并带连字符的术语，仅在修复断行时有效。"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, renameSync, rmdirSync } from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
@@ -29,9 +29,12 @@ for (const dir of readdirSync("plugins", {withFileTypes:true})) {
   for (const service of services) {
     assert.equal(typeof plugin[service.entry], "function");
     if (service.precheck) assert.equal(typeof plugin[service.precheck], "function");
+    if (service.validate) assert.equal(typeof plugin[service.validate], "function");
   }
   const file = slug + ".mplugin";
-  execFileSync("zip", ["-Xq", stage + "/" + file, "manggo.plugin.json", "main.js", "README.md"], {cwd});
+  const files = ["manggo.plugin.json", "main.js", "README.md"];
+  if (slug === "math-reader") files.push("ocr.js", "client.js", "probe.png", "layout.js", "lexicon.js", "terms.txt");
+  execFileSync("zip", ["-Xq", stage + "/" + file, ...files], {cwd});
   const sha256 = createHash("sha256").update(readFileSync(stage + "/" + file)).digest("hex");
   const url = base + "download/" + tag + "/" + file;
   const updates = {id, versions: [{version, url, sha256, requires}]};
@@ -39,4 +42,14 @@ for (const dir of readdirSync("plugins", {withFileTypes:true})) {
   console.log(slug, version, sha256);
 }
 assert(ids.size);
+const packages = readdirSync(stage).filter(name => name.endsWith(".mplugin"));
+const companion = ["README.md", "requirements.txt", "server.py", "start.sh"].map(name => "local-ocr/" + name);
+for (const archive of ["local-ocr.zip", "manggo-plugins.zip"]) {
+  const target = resolve(stage, archive);
+  execFileSync("zip", ["-Xq", target, ...companion]);
+  if (archive === "manggo-plugins.zip") {
+    execFileSync("zip", ["-Xq", target, ...packages], {cwd:stage});
+  }
+}
 for (const name of readdirSync(stage)) renameSync(stage + "/" + name, "dist/" + name);
+rmdirSync(stage);

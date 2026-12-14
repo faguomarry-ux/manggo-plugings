@@ -1,0 +1,142 @@
+{
+  "manifestVersion": 1,
+  "id": "com.manggo.smart-translate",
+  "name": "随心译",
+  "version": "1.0.0",
+  "description": "自定义模型、翻译风格和术语，支持双语对照、句子精读与写作润色。",
+  "author": "faguomarry-ux",
+  "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/smart-translate",
+  "updateUrl": "https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/smart-translate.updates.json",
+  "requires": {
+    "platforms": [
+      "darwin",
+      "windows",
+      "linux"
+    ],
+    "capabilities": [
+      "translation.structured",
+      "translation.glossary",
+      "service.errors",
+      "service.validate"
+    ]
+  },
+  "runtime": {
+    "kind": "moejs",
+    "api": "manggo.plugin.v1",
+    "main": "main.js"
+  },
+  "services": [
+    {
+      "id": "translate",
+      "displayName": "随心译 · AI 翻译与精读",
+      "entry": "translate",
+      "kind": "translation",
+      "config": [
+        {
+          "key": "endpoint",
+          "label": "Chat Completions 完整地址",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "control": "text",
+          "required": true,
+          "description": "选区和匹配的术语会发给此地址。仅使用可信服务，切换时请同步更换密钥。"
+        },
+        {
+          "key": "apiKey",
+          "label": "API Key",
+          "default": "",
+          "control": "password",
+          "description": "免鉴权的本地服务可留空。"
+        },
+        {
+          "key": "model",
+          "label": "模型名称",
+          "default": "gpt-4o-mini",
+          "control": "text",
+          "required": true
+        },
+        {
+          "key": "mode",
+          "label": "阅读模式",
+          "default": "translate",
+          "control": "select",
+          "options": [
+            {
+              "value": "translate",
+              "label": "仅译文"
+            },
+            {
+              "value": "parallel",
+              "label": "原文与译文"
+            },
+            {
+              "value": "study",
+              "label": "精读 · 翻译、词组与句法"
+            },
+            {
+              "value": "polish",
+              "label": "原语言润色"
+            }
+          ]
+        },
+        {
+          "key": "tone",
+          "label": "表达风格",
+          "default": "natural",
+          "control": "select",
+          "options": [
+            {
+              "value": "natural",
+              "label": "自然流畅"
+            },
+            {
+              "value": "literal",
+              "label": "忠实直译"
+            },
+            {
+              "value": "paper",
+              "label": "学术论文"
+            },
+            {
+              "value": "tech",
+              "label": "技术文档"
+            },
+            {
+              "value": "casual",
+              "label": "轻松口语"
+            },
+            {
+              "value": "formal",
+              "label": "商务正式"
+            }
+          ]
+        },
+        {
+          "key": "instruction",
+          "label": "补充要求",
+          "default": "",
+          "control": "textarea",
+          "placeholder": "例如：保留 LaTeX 公式，专业名词首次出现时附英文。"
+        },
+        {
+          "key": "terms",
+          "label": "使用匹配的 Manggo 术语",
+          "default": true,
+          "control": "boolean"
+        },
+        {
+          "key": "stream",
+          "label": "流式显示",
+          "default": true,
+          "control": "boolean",
+          "description": "服务不支持 SSE 时请关闭。"
+        }
+      ],
+      "resultType": "structured",
+      "glossary": true,
+      "validate": "validate"
+    }
+  ],
+  "permissions": [
+    "network"
+  ]
+}

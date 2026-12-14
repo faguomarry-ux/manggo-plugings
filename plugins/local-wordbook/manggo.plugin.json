@@ -1,0 +1,104 @@
+{
+  "manifestVersion": 1,
+  "id": "com.manggo.local-wordbook",
+  "name": "随身词本",
+  "version": "1.0.0",
+  "description": "离线收藏译文、划词回查与批量复制复习卡。",
+  "author": "faguomarry-ux",
+  "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/local-wordbook",
+  "updateUrl": "https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/local-wordbook.updates.json",
+  "requires": {
+    "platforms": [
+      "darwin",
+      "windows",
+      "linux"
+    ],
+    "capabilities": [
+      "sqlite",
+      "config.shared",
+      "service.errors"
+    ]
+  },
+  "runtime": {
+    "kind": "moejs",
+    "api": "manggo.plugin.v1",
+    "main": "main.js"
+  },
+  "services": [
+    {
+      "id": "save",
+      "displayName": "随身词本 · 收藏",
+      "entry": "save",
+      "kind": "wordbook",
+      "config": [
+        {
+          "key": "overwrite",
+          "label": "重复收藏时更新译文",
+          "default": true,
+          "control": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "displayName": "随身词本 · 回查",
+      "entry": "recall",
+      "kind": "translation",
+      "config": [
+        {
+          "key": "ignoreCase",
+          "label": "忽略英文大小写",
+          "default": true,
+          "control": "boolean"
+        }
+      ],
+      "resultType": "dictionary"
+    },
+    {
+      "id": "export",
+      "displayName": "复制最近收藏",
+      "entry": "exportCards",
+      "kind": "action",
+      "config": [
+        {
+          "key": "count",
+          "label": "最近条数（1–100）",
+          "default": 20,
+          "control": "integer"
+        },
+        {
+          "key": "format",
+          "label": "复制格式",
+          "default": "tsv",
+          "control": "select",
+          "options": [
+            {
+              "value": "tsv",
+              "label": "制表符分隔（Anki / 表格）"
+            },
+            {
+              "value": "md",
+              "label": "Markdown 列表"
+            },
+            {
+              "value": "json",
+              "label": "JSON"
+            }
+          ]
+        }
+      ],
+      "iconName": "collections_bookmark",
+      "precheck": "hasText",
+      "enabledByDefault": false
+    }
+  ],
+  "config": [
+    {
+      "key": "book",
+      "label": "当前分组",
+      "default": "默认",
+      "control": "text",
+      "description": "收藏、回查和复制共用此分组，例如「论文」或「日常」。"
+    }
+  ]
+}

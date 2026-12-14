@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "id": "com.manggo.reading-tools",
+  "name": "划词阅读工具",
+  "version": "1.0.0",
+  "description": "网页快译、自定义查词、PDF 断行修复和摘录模板。",
+  "author": "faguomarry-ux",
+  "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/reading-tools",
+  "updateUrl": "https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/reading-tools.updates.json",
+  "requires": {
+    "platforms": [
+      "darwin",
+      "windows",
+      "linux"
+    ],
+    "capabilities": [
+      "service.errors",
+      "service.validate"
+    ]
+  },
+  "runtime": {
+    "kind": "moejs",
+    "api": "manggo.plugin.v1",
+    "main": "main.js"
+  },
+  "services": [
+    {
+      "id": "web",
+      "displayName": "网页快译",
+      "entry": "web",
+      "kind": "action",
+      "config": [
+        {
+          "key": "target",
+          "label": "Google 翻译目标语言",
+          "default": "smart",
+          "control": "select",
+          "options": [
+            {
+              "value": "smart",
+              "label": "中英自动互译"
+            },
+            {
+              "value": "zh-CN",
+              "label": "简体中文"
+            },
+            {
+              "value": "zh-TW",
+              "label": "繁体中文"
+            },
+            {
+              "value": "en",
+              "label": "英语"
+            },
+            {
+              "value": "ja",
+              "label": "日语"
+            },
+            {
+              "value": "ko",
+              "label": "韩语"
+            },
+            {
+              "value": "fr",
+              "label": "法语"
+            },
+            {
+              "value": "de",
+              "label": "德语"
+            },
+            {
+              "value": "es",
+              "label": "西班牙语"
+            }
+          ]
+        }
+      ],
+      "iconName": "translate",
+      "precheck": "hasText",
+      "enabledByDefault": true
+    },
+    {
+      "id": "lookup",
+      "displayName": "自定义查词",
+      "entry": "lookup",
+      "kind": "action",
+      "config": [
+        {
+          "key": "url",
+          "label": "查词网址",
+          "default": "https://dict.youdao.com/result?word={text}&lang=en",
+          "control": "text",
+          "description": "将查询词替换为 {text}，仅支持 HTTPS。"
+        },
+        {
+          "key": "limit",
+          "label": "最多显示字符数",
+          "default": 60,
+          "control": "integer",
+          "description": "超过此长度时隐藏动作，范围 1–2000。"
+        }
+      ],
+      "iconName": "dictionary",
+      "precheck": "shortText",
+      "enabledByDefault": true,
+      "validate": "validateLookup"
+    },
+    {
+      "id": "pdf",
+      "displayName": "修复 PDF 断行",
+      "entry": "repair",
+      "kind": "action",
+      "config": [
+        {
+          "key": "join",
+          "label": "拼接英文断词（如 inter- 换行 national）",
+          "default": true,
+          "control": "boolean"
+        },
+        {
+          "key": "paragraphs",
+          "label": "保留段落空行",
+          "default": true,
+          "control": "boolean"
+        },
+        {
+          "key": "output",
+          "label": "输出方式",
+          "default": "copy",
+          "control": "select",
+          "options": [
+            {
+              "value": "copy",
+              "label": "复制到剪贴板"
+            },
+            {
+              "value": "replace",
+              "label": "替换选区"
+            }
+          ]
+        }
+      ],
+      "iconName": "auto_fix_high",
+      "precheck": "multiline",
+      "enabledByDefault": true
+    },
+    {
+      "id": "note",
+      "displayName": "模板摘录",
+      "entry": "note",
+      "kind": "action",
+      "config": [
+        {
+          "key": "template",
+          "label": "摘录模板",
+          "default": "{quote}\n\n— {date}",
+          "control": "textarea",
+          "description": "{text} 原文，{date} 本地日期，{quote} 逐行引用。"
+        },
+        {
+          "key": "output",
+          "label": "输出方式",
+          "default": "copy",
+          "control": "select",
+          "options": [
+            {
+              "value": "copy",
+              "label": "复制到剪贴板"
+            },
+            {
+              "value": "replace",
+              "label": "替换选区"
+            }
+          ]
+        }
+      ],
+      "iconName": "format_quote",
+      "precheck": "hasText",
+      "enabledByDefault": false,
+      "validate": "validateNote"
+    }
+  ]
+}

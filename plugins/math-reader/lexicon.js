@@ -2,7 +2,16 @@ function key(s) {
   return s.trim().toLowerCase().replace(/[‐‑‒–—−-]/g, " ").replace(/\bsemi definite\b/g, "semidefinite").replace(/’/g, "'").replace(/\s+/g, " ");
 }
 
+const irregular = new Map(Object.entries({
+  hypothesis:"hypotheses", extremum:"extrema", maximum:"maxima", minimum:"minima",
+  infimum:"infima", supremum:"suprema", spectrum:"spectra", leaf:"leaves", radius:"radii",
+  lemma:"lemmata"
+}));
+
 function forms(s) {
+  const last = s.slice(s.lastIndexOf(" ") + 1);
+  if (irregular.has(last)) return [s.slice(0, -last.length) + irregular.get(last), s + "s"];
+  if (last === "derivative") return [s + "s"];
   if (/matrix$/.test(s)) return [s.slice(0,-1) + "ces"];
   if (/basis$/.test(s)) return [s.slice(0,-2) + "es"];
   if (/process$/.test(s)) return [s + "es"];
@@ -11,7 +20,7 @@ function forms(s) {
   return [s + "s"];
 }
 
-export async function matchTerms(text, options, hostTerms = []) {
+export async function matchTerms(text, options, hostTerms = [], data) {
   const { config, manggo, utils } = options;
   const index = new Map();
   function add(source, target, subject, priority) {
@@ -40,7 +49,7 @@ export async function matchTerms(text, options, hostTerms = []) {
       add(line.slice(0, split).trim(), line.slice(split + 1).trim(), subject, custom ? 3 : Number(subject === config.subject));
     }
   }
-  parse(await utils.readTextFile("terms.txt"), false);
+  parse(data ?? await utils.readTextFile("terms.txt"), false);
   for (const {source, target} of hostTerms) add(source, target, "Manggo", 2);
   parse(config.custom || "", true);
   const input = key(text);

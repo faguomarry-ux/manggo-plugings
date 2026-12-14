@@ -19,6 +19,10 @@ jobs:
           node-version: 22
       - run: npm test
       - run: npm run build -- "$GITHUB_REF_NAME"
+      - name: Verify offline lookups from the packaged database
+        run: |
+          unzip -oq dist/math-ecdict.mplugin -d build/check-ecdict
+          node scripts/verify-ecdict.mjs
       - name: Publish packages and update feeds
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,8 +1,8 @@
 # Manggo 插件集
 
-为 Windows、macOS 和 Linux 上的 Manggo 提供数学文献阅读、截图识别、划词翻译、生词复习和开发工具。五个插件可以单独安装。
+为 Windows、macOS 和 Linux 上的 Manggo 提供数学文献阅读、截图识别、划词翻译、生词复习和开发工具。六个插件可以单独安装。
 
-**[下载全套插件与本地 OCR 工具](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/manggo-plugins.zip)** · [最新发布说明](https://github.com/faguomarry-ux/manggo-plugings/releases/latest) · [安装与更新](#install) · [截图转 LaTeX](#ocr) · [常见问题](#faq)
+**[下载全套插件与本地 OCR 工具](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/manggo-plugins.zip)** · [最新发布说明](https://github.com/faguomarry-ux/manggo-plugings/releases/latest) · [安装与更新](#install) · [离线数学词典](#ecdict) · [截图转 LaTeX](#ocr) · [常见问题](#faq)
 
 ## 快速下载
 
@@ -10,7 +10,8 @@
 
 | 插件 | 适用场景 | 快捷下载 |
 | --- | --- | --- |
-| [数学文献助手](plugins/math-reader/) | 截图转 LaTeX、公式保护、英文数学论文翻译、550 条分科术语 | [下载 math-reader.mplugin](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/math-reader.mplugin) |
+| [ECDICT 数学专业版](plugins/math-ecdict/) | 340 万通用词条、数学优先、中文反查及分科查词 | [下载 math-ecdict.mplugin，约 217 MiB](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/math-ecdict.mplugin) |
+| [数学文献助手](plugins/math-reader/) | 截图转 LaTeX、公式保护、英文数学论文翻译、724 条分科术语 | [下载 math-reader.mplugin](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/math-reader.mplugin) |
 | [随心译](plugins/smart-translate/) | 流式翻译、原文对照、句法精读、写作润色 | [下载 smart-translate.mplugin](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/smart-translate.mplugin) |
 | [划词阅读工具](plugins/reading-tools/) | 网页快译、切换词典、合并 PDF 断行、模板摘录 | [下载 reading-tools.mplugin](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/reading-tools.mplugin) |
 | [随身词本](plugins/local-wordbook/) | 离线收藏、分组回查、复制复习卡 | [下载 local-wordbook.mplugin](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/local-wordbook.mplugin) |
@@ -24,6 +25,11 @@
 2. 在 Manggo 的「插件管理 → 安装插件」中逐个选择 `.mplugin`。使用插件功能需要 Manggo Pro 授权。
 3. 翻译、OCR 和单词本服务需分别添加。文本操作在「划词助手」中启用、排序或编辑。
 4. 更新时打开「插件管理」，点击「可更新」查看并确认。旧版若没有更新地址，可下载同名插件覆盖安装。`.updates.json` 供 Manggo 检查版本和 SHA-256，无需手动安装。独立的本地 OCR 工具需另行更新。
+
+<a id="ecdict"></a>
+## ECDICT 数学专业版
+
+安装后在翻译服务添加「ECDICT 数学专业版 · 离线查词」，点测试连接验证 SQLite 与术语表。查单词先列专业义项，再显示通用释义、音标和词形。选中段落可提取数学短语，划选中文数学术语可反查英文。与数学文献助手共享同一份内置词表，两个插件分别安装和配置。安装包已含数据库，请预留至少 1 GB 安装空间。详见[使用说明](plugins/math-ecdict/)。
 
 <a id="ocr"></a>
 ## 数学文献助手
@@ -58,7 +64,7 @@ Windows 可按[本地服务说明](local-ocr/)使用 Python 3.12 启动。保持
 
 - **保护公式**　翻译前提取可识别的公式及引用，译后校验标记的数量和顺序，检测到遗漏、重复、乱序会提示重试。默认不向翻译模型附加已提取的公式原文。需要上下文时可手动开启。
 - **整理排版**　合并 PDF 正文断行，分隔定理、证明、独立算式。默认复制结果，也可替换可编辑选区。若想保留截图识别后的原始分行，可关闭断行合并。
-- **分科查词**　[550 条英中术语](plugins/math-reader/terms.txt)覆盖微分几何、拓扑、线性代数、抽象代数、数学分析、测度与泛函分析、微分方程、概率与随机过程、优化与计算数学、数论、逻辑与证明。优先匹配完整短语，例如 `vector field` 为「向量场」，抽象代数中的 `field` 为「域」。
+- **分科查词**　[724 条英中术语](plugins/math-reader/terms.txt)覆盖微分几何、拓扑、线性代数、抽象代数、数学分析、测度与泛函分析、微分方程、概率与随机过程、优化与计算数学、数论、逻辑与证明。优先匹配完整短语，例如 `vector field` 为「向量场」，抽象代数中的 `field` 为「域」。
 - **个人术语**　在共享配置中每行填写一条 `英文=中文`，例如 `section=截面`。个人词条优先。可启用「复制数学术语表」导出选区命中的英文、中文和所属领域。
 
 ## 随心译
@@ -99,11 +105,11 @@ Windows 可按[本地服务说明](local-ocr/)使用 Python 3.12 启动。保持
 
 ## 开发与发布
 
-本仓库是独立维护的社区项目，接口参考 [Manggo 官方插件仓库](https://github.com/Pylogmon/manggo-plugin)。在仓库根目录使用 Node.js 22.13+ 和 zip 构建。
+本仓库是独立维护的社区项目，接口参考 [Manggo 官方插件仓库](https://github.com/Pylogmon/manggo-plugin)。在仓库根目录使用 Node.js 22.13+、curl、unzip 和 zip 构建。
 
 ```bash
 npm test
-npm run build -- v1.1.0
+npm run build -- v1.2.0
 ```
 
 [打包脚本](scripts/build.mjs)按清单验证入口，生成安装包、更新清单和 ZIP。新增资源时同步更新打包列表。发布时保留插件 ID，递增变更插件的版本，推送主分支与新的合集版本标签。`v*.*.*` 标签会触发[发布工作流](.github/workflows/release.yml)。

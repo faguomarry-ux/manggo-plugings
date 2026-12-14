@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { packageDictionary, sha256 as checksum } from "./ecdict.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, renameSync, rmdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -33,9 +33,13 @@ for (const dir of readdirSync("plugins", {withFileTypes:true})) {
   }
   const file = slug + ".mplugin";
   const files = ["manggo.plugin.json", "main.js", "README.md"];
+  if (slug === "math-ecdict") {
+    await packageDictionary(resolve(stage,file));
+    files.push("LICENSE.plugin","LICENSE.ecdict");
+  }
   if (slug === "math-reader") files.push("ocr.js", "client.js", "probe.png", "layout.js", "lexicon.js", "terms.txt");
   execFileSync("zip", ["-Xq", stage + "/" + file, ...files], {cwd});
-  const sha256 = createHash("sha256").update(readFileSync(stage + "/" + file)).digest("hex");
+  const sha256 = await checksum(stage + "/" + file);
   const url = base + "download/" + tag + "/" + file;
   const updates = {id, versions: [{version, url, sha256, requires}]};
   writeFileSync(stage + "/" + feed, JSON.stringify(updates, null, 2) + "\n");
@@ -48,7 +52,7 @@ for (const archive of ["local-ocr.zip", "manggo-plugins.zip"]) {
   const target = resolve(stage, archive);
   execFileSync("zip", ["-Xq", target, ...companion]);
   if (archive === "manggo-plugins.zip") {
-    execFileSync("zip", ["-Xq", target, ...packages], {cwd:stage});
+    execFileSync("zip", ["-Xq0", target, ...packages], {cwd:stage});
   }
 }
 for (const name of readdirSync(stage)) renameSync(stage + "/" + name, "dist/" + name);

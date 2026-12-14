@@ -1,13 +1,15 @@
-## 数学文献阅读与划词翻译
+## 新增 ECDICT 数学专业版 1.0.0
 
-[下载全套 ZIP](https://github.com/faguomarry-ux/manggo-plugings/releases/latest/download/manggo-plugins.zip) · [安装与使用说明](https://github.com/faguomarry-ux/manggo-plugings#install)
+[下载离线数学词典，约 217 MiB](https://github.com/faguomarry-ux/manggo-plugings/releases/download/v1.2.0/math-ecdict.mplugin) · [下载数学文献助手](https://github.com/faguomarry-ux/manggo-plugings/releases/download/v1.2.0/math-reader.mplugin) · [下载全套 ZIP](https://github.com/faguomarry-ux/manggo-plugings/releases/download/v1.2.0/manggo-plugins.zip)
 
-- **数学文献助手** 支持截图转 LaTeX、图文混排识别、保公式英译中、PDF 断行整理、550 条分科术语与个人词库。
-- **随心译** 支持四种阅读和写作模式、六种风格、流式翻译和自定义要求。
-- **划词阅读工具** 提供网页快译、查词网址、断行修复和摘录模板。
-- **随身词本** 支持离线分组收藏、划词回查和 TSV、Markdown、JSON 复制。
-- **Developer Toolkit** 保留 JSON、命名转换、编解码及文档搜索动作。
+- 内置 3,402,564 条 ECDICT 通用词条和 11 个领域的 724 条数学义项，离线查词无需密钥。
+- 专业义项排在通用释义前。选择微分几何时 field 优先显示「场」，切换到抽象代数则显示「域」。
+- 支持数学短语、段落提词、复数、中文术语反查与个人词库。可隐藏通用释义、音标和词形。
 
-在 Manggo「插件管理 → 安装插件」中选择所需的 .mplugin 文件。单独下载数学文献助手后，如需本地公式识别，请另取 local-ocr.zip。全套 ZIP 已含启动工具，首次运行会下载模型。图文混排需要支持图片输入的模型，截图将发送到所配置的服务。请核对公式、编号与上下标。
+在 Manggo 1.3.7 或以上版本安装 math-ecdict.mplugin，预留至少 1 GB 空间。然后在**翻译服务**添加并启用「ECDICT 数学专业版 · 离线查词」，点击「测试连接」。用 manifolds、vector fields、切丛 检查结果。这个插件与原版 ECDICT 独立安装。
 
-[截图识别配置](https://github.com/faguomarry-ux/manggo-plugings#ocr) · [本地 OCR 启动步骤](https://github.com/faguomarry-ux/manggo-plugings/tree/main/local-ocr)
+## 数学文献助手 1.1.1
+
+新增 174 条数学义项，覆盖微分几何、拓扑学、分析等领域，改进不规则复数与 derivatives 的匹配。只需截图识别和论文翻译时，可以单独更新这个插件。
+
+全套 ZIP 含六个插件和本地公式 OCR 启动工具，OCR 模型首次运行时下载。[安装说明](https://github.com/faguomarry-ux/manggo-plugings/tree/v1.2.0#install) · [词典配置和来源](https://github.com/faguomarry-ux/manggo-plugings/tree/v1.2.0/plugins/math-ecdict)

@@ -38,7 +38,7 @@ test("所有词条可直接查询，领域与配置一致", async () => {
       assert(match.exact && match.rows.some(r => r.target === target && r.subject === subject), line);
     }
   }
-  assert(keys.size >= 550);
+  assert(keys.size >= 724);
 });
 
 test("领域、复数、最长短语、完整单词和个人术语优先级", async () => {

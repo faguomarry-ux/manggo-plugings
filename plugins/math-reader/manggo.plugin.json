@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "com.manggo.math-reader",
   "name": "数学文献助手",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "截图转 LaTeX、本地单公式识别、图文混排 OCR、保公式英译中与数学分科词典。",
   "author": "faguomarry-ux",
   "homepage": "https://github.com/faguomarry-ux/manggo-plugings/tree/main/plugins/math-reader",
